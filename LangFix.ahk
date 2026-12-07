@@ -5,6 +5,10 @@
 ; leaves the global untouched. OutputDebug, not MsgBox - this script runs all
 ; day and must never pop a dialog at Yair.
 #Warn LocalSameAsGlobal, OutputDebug
+
+; The version. THE source of truth: tools\bump-version.ps1 reads and rewrites this exact line,
+; and shows up in the tray tooltip and menu. Rules: Claude\docs\app-versioning.md.
+LangFixVersion := "1.0.0"
 SendMode "Input"
 #UseHook true
 SetKeyDelay 8, 8
@@ -1091,8 +1095,10 @@ RevStr(s) {
 
 ; ============================ tray menu ==============================
 A_TrayMenu.Delete()
-A_TrayMenu.Add("LangFix - Ctrl+Alt+L (typed) / Ctrl+Alt+R (reversed)", (*) => 0)
-A_TrayMenu.Disable("LangFix - Ctrl+Alt+L (typed) / Ctrl+Alt+R (reversed)")
+A_IconTip := "LangFix v" LangFixVersion
+TrayTitle := "LangFix v" LangFixVersion " - Ctrl+Alt+L (typed) / Ctrl+Alt+R (reversed)"
+A_TrayMenu.Add(TrayTitle, (*) => 0)
+A_TrayMenu.Disable(TrayTitle)
 A_TrayMenu.Add()
 A_TrayMenu.Add("Auto un-reverse Hebrew copied from consoles", ToggleAutoFix)
 A_TrayMenu.Check("Auto un-reverse Hebrew copied from consoles")
