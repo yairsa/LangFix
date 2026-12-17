@@ -221,7 +221,7 @@ ClipChanged(dataType) {
         return
     if (!IsTerminal())                         ; only consoles produce this
         return
-    txt := A_Clipboard
+    txt := ClipRead()
     if (txt = "" || !HasHebrew(txt))
         return
     fixed := UnreverseText(txt)
@@ -231,12 +231,31 @@ ClipChanged(dataType) {
     Toast("console copy un-reversed")
 }
 
+; Read the clipboard without ever throwing. Another app (a console, a
+; clipboard manager, Office) can hold the clipboard open for a moment, and a
+; plain A_Clipboard read then raises "Can't open clipboard for reading"
+; (seen 18/12/2026). Retry briefly; if it stays locked, treat it as empty.
+ClipRead(tries := 8, pause := 25) {
+    loop tries {
+        try
+            return A_Clipboard
+        Sleep pause
+    }
+    return ""
+}
+
 ; Every clipboard write of ours goes through here, so ClipChanged can tell
-; our own writes from a real copy and never loops.
+; our own writes from a real copy and never loops. Same lock as ClipRead.
 SetClip(text) {
     global ClipGuardUntil
     ClipGuardUntil := A_TickCount + 800
-    A_Clipboard := text
+    loop 8 {
+        try {
+            A_Clipboard := text
+            break
+        }
+        Sleep 25
+    }
     ClipWait(1)
 }
 
@@ -455,7 +474,7 @@ TrackPaste() {
     global Busy
     if (Busy)
         return
-    txt := A_Clipboard
+    txt := ClipRead()
     SetTimer () => AppendPaste(txt), -150
 }
 
@@ -891,7 +910,7 @@ FixSelection(quiet := false) {
 FixClipboard(paste) {
     global Busy
     SwallowAlt()
-    txt := A_Clipboard
+    txt := ClipRead()
     if (txt = "") {
         Toast("clipboard is empty")
         return
