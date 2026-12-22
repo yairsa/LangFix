@@ -8,7 +8,7 @@
 
 ; The version. THE source of truth: tools\bump-version.ps1 reads and rewrites this exact line,
 ; and shows up in the tray tooltip and menu. Rules: Claude\docs\app-versioning.md.
-LangFixVersion := "1.0.0"
+LangFixVersion := "1.0.1"
 SendMode "Input"
 #UseHook true
 SetKeyDelay 8, 8
