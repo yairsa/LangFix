@@ -35,11 +35,13 @@ function Invoke-Ahk($script, $timeoutMs = 60000) {
 
 # --- restart LangFix from disk -------------------------------------------
 # Also the syntax check: a script that does not parse never starts.
-Get-Process AutoHotkey64 -ErrorAction SilentlyContinue | Stop-Process -Force
+# Only LangFix itself: other AutoHotkey tools (the window sizes watcher) run on this PC too.
+function Get-LangFix { Get-CimInstance Win32_Process -Filter "Name='AutoHotkey64.exe'" | Where-Object { $_.CommandLine -like "*\LangFix.ahk*" } }
+Get-LangFix | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 Start-Sleep -Milliseconds 600
 Start-Process $ahk -ArgumentList "`"$root\LangFix.ahk`""
 Start-Sleep -Seconds 2
-if (-not (Get-Process AutoHotkey64 -ErrorAction SilentlyContinue)) {
+if (-not (Get-LangFix)) {
     throw "LangFix did not start - syntax error?"
 }
 Write-Host "LangFix running." -ForegroundColor Green
