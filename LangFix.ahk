@@ -1045,6 +1045,17 @@ TailStart(s) {
             start := j                            ; still inside the run
         j--                                       ; neutral - keep walking
     }
+    ; A word can also BEGIN with a letter key that types a symbol in the other
+    ; layout, and a symbol has no script, so the walk above leaves it out:
+    ; 'יקמ came back as 'hen instead of when. These are w ('), q (/) and ת (,).
+    ; Taken in only when nothing but such symbols stands between the run and
+    ; the start of the line or a space.
+    keys := (want = "H") ? "'/" : ","
+    k := start
+    while (k > 1 && InStr(keys, NormalizeTypography(SubStr(s, k - 1, 1))))
+        k--
+    if (k < start && (k = 1 || SubStr(s, k - 1, 1) = " " || SubStr(s, k - 1, 1) = "`t"))
+        start := k
     return start
 }
 

@@ -26,6 +26,8 @@ cases := [
     ["Cut bbhj af,c, j,hf, nxnl trul" Chr(0x2019),
      "בוא נניח שכתבת חתיכת מסמך ארוך,"],
     ["שלום", "akuo"],
+    ["'יקמ", "when"],
+    [",usv", "תודה"],
     ["hello world", "יקךךם 'םרךג"] ]
 
 for c in cases
@@ -46,6 +48,17 @@ tails := [
     ["שלום akuo",                              "akuo"],
     ; digits and punctuation are neutral: the run walks straight past them
     ["send 3 files, ארהך",                     "ארהך"],
+    ; a word can start with a letter key that types a symbol: w q and tav
+    ["'יקמ",                                   "'יקמ"],         ; when
+    ["I know 'יקמ",                            "'יקמ"],
+    ["see /וןבל",                              "/וןבל"],         ; quick
+    ["'יקמ 'ק עם",                             "'יקמ 'ק עם"],
+    [Chr(0x05F3) "יקמ",                        Chr(0x05F3) "יקמ"],
+    ["שלום ,usv",                              ",usv"],          ; toda
+    [",usv",                                   ",usv"],
+    ["and/יקמ",                                "יקמ"],           ; glued to English: a real slash
+    ["wait, ארהך",                             "ארהך"],          ; a real comma stays
+    ["(akuo",                                  "akuo"],          ; not a letter key
     ; and the flip-back is NOT computed this way - see LastFixStart in
     ; ReplaceTyped(); this is what TailStart alone would say afterwards
     ["in case גולן is at the correct place",  "is at the correct place"] ]
